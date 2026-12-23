@@ -1780,14 +1780,14 @@
      data collected; see privacy.html section 1 for the disclosure. This is a single-page
      app (nav() switches views client-side, the URL never changes), so this only counts
      "app opened" once per load — it does not track which in-app page/section is viewed. -->
-<script data-goatcounter="https://stats.34-134-61-137.sslip.io/count" async src="https://stats.34-134-61-137.sslip.io/count.js"></script>
+<script data-goatcounter="https://stats.moneymindth.com/count" async src="https://stats.moneymindth.com/count.js"></script>
 <!-- Visit beacon (เพิ่ม 2026-08-27) — GoatCounter นับได้แค่ pageviews และไม่ track time-on-page
      เลย ตัวนี้จึงเก็บ "คนจริง + อยู่นานแค่ไหน" เพิ่ม → POST /v1/visit บน VM เดียวกับ ai_proxy
      ไม่มี cookie (ใช้ sessionStorage ที่ตายเมื่อปิดแท็บ) ฝั่ง server แฮช IP ทิ้งทันทีไม่เก็บดิบ
      ⚠️ inline เท่านั้น ห้ามเพิ่มไฟล์ที่บล็อกการ render (เพิ่งไล่แก้ LCP ไปทั้งชุด) -->
 <script>
 (function(){
-  var U='https://34-134-61-137.sslip.io/v1/visit', K='mm_sid', sid;
+  var U='https://api.moneymindth.com/v1/visit', K='mm_sid', sid;
   function rnd(){ return ('0000000'+Math.floor(Math.random()*0xffffffff).toString(16)).slice(-8); }
   try{ sid=sessionStorage.getItem(K)||(rnd()+rnd()+Date.now().toString(16)); sessionStorage.setItem(K,sid); }
   catch(e){ sid=rnd()+rnd()+Date.now().toString(16); }   // โหมดส่วนตัว: ใช้ครั้งเดียวทิ้ง ห้ามพัง
@@ -5044,8 +5044,8 @@ async function tryAppleLogin(){
 // login อยู่แล้ว ผูก lineUserId เข้าบัญชีปัจจุบันแทนสร้างบัญชีใหม่ซ้อน) — เก็บ mode ไว้ใน state
 // param ที่ส่งไป-กลับกับ LINE (sessionStorage เก็บคู่กันไว้เทียบกัน CSRF)
 const LINE_LOGIN_CHANNEL_ID='2011067483'; // ไม่ลับ ใช้ฝั่ง client ได้ (channel secret อยู่ ai_proxy.py เท่านั้น)
-const LINE_LOGIN_PROXY_URL='https://34-134-61-137.sslip.io/v1/line/login';
-const LINE_FRIEND_STATUS_URL='https://34-134-61-137.sslip.io/v1/line/friend-status';
+const LINE_LOGIN_PROXY_URL='https://api.moneymindth.com/v1/line/login';
+const LINE_FRIEND_STATUS_URL='https://api.moneymindth.com/v1/line/friend-status';
 // ลิงก์เพิ่มเพื่อน OA ตาม LINE URL scheme ทางการ (@159hhnpk = basic ID ของ MoneyMind OA)
 // QR ของคู่กันอยู่ที่ assets/line-qr.png (ดึงมาจาก qr-official.line.me ของ LINE เอง)
 const LINE_ADD_FRIEND_URL='https://line.me/R/ti/p/@159hhnpk';
@@ -5055,8 +5055,8 @@ const LINE_ADD_FRIEND_URL='https://line.me/R/ti/p/@159hhnpk';
 // provider ธรรมดา ใช้แค่ login ไม่มี refresh_token ให้ใช้อ่านอีเมล) — ตัวนี้ขอ scope
 // gmail.readonly จริง ต้องมี access_type=offline+prompt=consent ถึงจะได้ refresh_token กลับมา
 const GMAIL_CONNECT_CLIENT_ID='668138190451-dgoi1bglhb3me1sp363j742n1nk1hmou.apps.googleusercontent.com';
-const GMAIL_CONNECT_CALLBACK_URL='https://34-134-61-137.sslip.io/v1/gmail/connect-callback';
-const GMAIL_DISCONNECT_URL='https://34-134-61-137.sslip.io/v1/gmail/disconnect';
+const GMAIL_CONNECT_CALLBACK_URL='https://api.moneymindth.com/v1/gmail/connect-callback';
+const GMAIL_DISCONNECT_URL='https://api.moneymindth.com/v1/gmail/disconnect';
 
 // 🐛 เจอ 2026-08-11: randB64() ใช้ btoa() ธรรมดา (มี +,/,= ที่ไม่ url-safe) — ตัว state OAuth
 // ต้องเดินทางผ่าน redirect หลายชั้น (เราเข้ารหัส → LINE เก็บ/redirect กลับ → เราถอดรหัส) ถ้ามี
@@ -5672,9 +5672,9 @@ async function getModel(){
 // URL proxy สำหรับเรียก Gemini native generateContent (สแกนใบเสร็จ/statement/ภาษี) ผ่าน subscription
 // แยกจาก MAYA_PROXY_URL (OpenAI-compat, ใช้กับ mayaAgent tool-calling เท่านั้น) — endpoint คนละแบบ
 // ⚠️ IP เดียวกับ MAYA_PROXY_URL/CHECKOUT_URL — แก้พร้อมกันถ้า VM IP เปลี่ยน
-const GEMINI_PROXY_URL='https://34-134-61-137.sslip.io/v1/generate';
+const GEMINI_PROXY_URL='https://api.moneymindth.com/v1/generate';
 // อ่านโควตาที่เหลือ (เดือน+วัน) โดยไม่เพิ่ม count — ใช้แสดงในหน้าตั้งค่า (ดู renderAiQuotaBox)
-const QUOTA_STATUS_URL='https://34-134-61-137.sslip.io/v1/quota-status';
+const QUOTA_STATUS_URL='https://api.moneymindth.com/v1/quota-status';
 
 // เรียก Gemini ผ่าน ai_proxy.py แทน key ตรง (ใช้เมื่อไม่มี apiKey ส่วนตัวแต่มี subscription active หรือเข้าเงื่อนไข free tier)
 // ไม่มี retry/model-fallback loop เหมือน path ปกติ — ใช้ model เดียวคงที่ (เพียงพอสำหรับ path สำรอง)
@@ -16819,7 +16819,7 @@ const MAYA_IMPLS={
 // ส่วนตัวแต่มี subscription active (เช็คก่อนเรียก mayaAgent เสมอ ที่จุดเรียกใน sendChat)
 // ⚠️ IP ของ VM เป็น ephemeral เคยเปลี่ยนมาแล้ว — ถ้า proxy เรียกไม่ติดให้เช็ค IP ปัจจุบันก่อน
 // (gcloud compute instances describe moneymind-bot ...) แล้วอัปเดต URL นี้ให้ตรง
-const MAYA_PROXY_URL='https://34-134-61-137.sslip.io/v1/chat';
+const MAYA_PROXY_URL='https://api.moneymindth.com/v1/chat';
 
 // เช็ค subscription จาก members/{currentUser} (อ่าน public ได้ตาม firestore.rules ไม่ต้อง auth)
 // คืน false ทันทีถ้าอ่านไม่ได้/ไม่มี doc/หมดอายุ — ปลอดภัยไว้ก่อน (fail closed)
@@ -16844,18 +16844,18 @@ async function _hasActiveSubscription(){
 // หมายเหตุ: live key ของ Omise ไม่มีคำว่า live ในชื่อ (`pkey_<id>`) ต่างจาก test ที่เป็น `pkey_test_<id>`
 // key เดิม (test): pkey_test_687yjtg5eyyn7qpswzz
 const OMISE_PUBLIC_KEY='pkey_68th1dzc7trcij5z3rw';
-const CHECKOUT_URL='https://34-134-61-137.sslip.io/v1/checkout';
+const CHECKOUT_URL='https://api.moneymindth.com/v1/checkout';
 // ราคาหุ้นผ่าน VM ของเราเอง (yfinance ฝั่งเซิร์ฟเวอร์) แทนพึ่ง free CORS proxy บุคคลที่สามอย่างเดียว
 // ฟรี ไม่มีค่าใช้จ่ายเพิ่ม (VM รันอยู่แล้ว) — ต้อง login (Firebase session) แต่ไม่ต้องมี subscription
-const QUOTE_PROXY_URL='https://34-134-61-137.sslip.io/v1/quote';
+const QUOTE_PROXY_URL='https://api.moneymindth.com/v1/quote';
 // งบการเงินย้อนหลัง (กำไรขาดทุน+กระแสเงินสด) สำหรับปุ่ม "ดูข้อมูลเชิงลึก" ในหุ้นที่ชื่นชอบ — VM เดียวกัน
-const FINANCIALS_PROXY_URL='https://34-134-61-137.sslip.io/v1/financials';
+const FINANCIALS_PROXY_URL='https://api.moneymindth.com/v1/financials';
 // สถิติผู้เข้าชมเว็บรายวัน (GoatCounter self-hosted บน VM เดียวกัน) — owner เท่านั้น ใช้ในหน้า Admin
 // ⚠️ IP เดียวกับ MAYA_PROXY_URL/CHECKOUT_URL/QUOTE_PROXY_URL — แก้พร้อมกันทุกจุดถ้า VM IP เปลี่ยน
-const SITESTATS_URL='https://34-134-61-137.sslip.io/v1/sitestats';
+const SITESTATS_URL='https://api.moneymindth.com/v1/sitestats';
 // ทางส่ง error สำรองตอนยังไม่ได้ login — rule ของ Firestore คือ reports: allow create: if authed()
 // ทำให้ crash ที่หน้า login/สมัคร (อาการที่อยากรู้ที่สุด) เขียนไม่ผ่านแล้วหายเงียบมาตลอด
-const REPORT_URL='https://34-134-61-137.sslip.io/v1/report';
+const REPORT_URL='https://api.moneymindth.com/v1/report';
 // omise.js ถูกถอดออกจาก <head> แล้ว (2026-08-22) — เดิมเป็น render-blocking script 32 KB +
 // อีก 1 โดเมน/TLS handshake ในทุก cold start ทั้งที่ใช้เฉพาะตอนกดสมัคร subscription เท่านั้น
 // (เป็นส่วนหนึ่งของการแก้ Apple reject 2.1(a) "stuck at splash"/"error on launch" — ดู
