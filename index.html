@@ -16129,7 +16129,7 @@ function renderCalendarPage(){
 
   // ── Build day-data map ──
   var dayMap={};
-  function getDayData(k){ if(!dayMap[k]) dayMap[k]={inc:[],exp:[],recur:[],notes:[]}; return dayMap[k]; }
+  function getDayData(k){ if(!dayMap[k]) dayMap[k]={inc:[],exp:[],xfer:[],recur:[],notes:[]}; return dayMap[k]; }
 
   // Transactions this month (guarded)
   (DB.transactions||[]).forEach(function(t){
@@ -16138,7 +16138,8 @@ function renderCalendarPage(){
     if(pts.length<2) return;
     if(parseInt(pts[0])!==_calYear||parseInt(pts[1])-1!==_calMonth) return;
     var dd=getDayData(t.date);
-    if(t.type==='income') dd.inc.push(t); else dd.exp.push(t);
+    // type 'transfer' = โอนระหว่างบัญชีตัวเอง ไม่นับเป็นรายรับ/รายจ่าย
+    if(t.type==='income') dd.inc.push(t); else if(t.type==='transfer') dd.xfer.push(t); else dd.exp.push(t);
   });
 
   // Recurring this month
@@ -16198,7 +16199,7 @@ function renderCalendarPage(){
   for(var bi=0;bi<firstDOW;bi++) cells+='<div></div>';
   for(var dn=1;dn<=daysInMonth;dn++){
     var dk=_calYear+'-'+String(_calMonth+1).padStart(2,'0')+'-'+String(dn).padStart(2,'0');
-    var ddata=dayMap[dk]||{inc:[],exp:[],recur:[],notes:[]};
+    var ddata=dayMap[dk]||{inc:[],exp:[],xfer:[],recur:[],notes:[]};
     var dow=new Date(_calYear,_calMonth,dn).getDay();
     var isSun=(dow===0);
     var isSat=(dow===6);
@@ -16208,6 +16209,7 @@ function renderCalendarPage(){
     var ddots='';
     if(ddata.inc.length) ddots+='<span class="cal-dot" style="background:#10b981"></span>';
     if(ddata.exp.length) ddots+='<span class="cal-dot" style="background:#ef4444"></span>';
+    if(ddata.xfer.length) ddots+='<span class="cal-dot" style="background:#94a3b8"></span>';
     if(ddata.recur.length) ddots+='<span class="cal-dot" style="background:#f59e0b"></span>';
     if(ddata.notes.length) ddots+='<span class="cal-dot" style="background:#a78bfa"></span>';
     var dayAmt='';
@@ -16221,20 +16223,21 @@ function renderCalendarPage(){
   if(_calSelDate){
     var sparts=_calSelDate.split('-');
     var selDate=new Date(parseInt(sparts[0]),parseInt(sparts[1])-1,parseInt(sparts[2]));
-    var selData=dayMap[_calSelDate]||{inc:[],exp:[],recur:[],notes:[]};
+    var selData=dayMap[_calSelDate]||{inc:[],exp:[],xfer:[],recur:[],notes:[]};
 
     var sIncAmt=selData.inc.reduce(function(s,t){return s+t.amount;},0);
     var sExpAmt=selData.exp.reduce(function(s,t){return s+t.amount;},0);
 
     var txRows='';
-    selData.inc.concat(selData.exp).forEach(function(t){
+    selData.inc.concat(selData.exp,selData.xfer).forEach(function(t){
       var cat=getCat(t.category,t.type);
-      var isInc=t.type==='income';
+      var isInc=t.type==='income', isXfer=t.type==='transfer';
+      var amtCol=isInc?'#34d399':(isXfer?'#94a3b8':'#f87171');
       txRows+='<div class="cal-tx-row">'
-        +'<div class="cal-tx-icon" style="background:'+(isInc?'rgba(16,185,129,.15)':'rgba(239,68,68,.12)')+'"><i class="fas '+cat.icon+'" style="color:'+(isInc?'#34d399':'#f87171')+'"></i></div>'
+        +'<div class="cal-tx-icon" style="background:'+(isInc?'rgba(16,185,129,.15)':(isXfer?'rgba(148,163,184,.15)':'rgba(239,68,68,.12)'))+'"><i class="fas '+cat.icon+'" style="color:'+amtCol+'"></i></div>'
         +'<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(t.description||cat.label||'')+'</div>'
           +'<div style="font-size:11px;color:var(--muted)">'+(cat.label||'')+'</div></div>'
-        +'<div style="font-size:14px;font-weight:700;color:'+(isInc?'#34d399':'#f87171')+';flex-shrink:0">'+(isInc?'+':'−')+fmt(t.amount)+'</div>'
+        +'<div style="font-size:14px;font-weight:700;color:'+amtCol+';flex-shrink:0">'+(isInc?'+':(isXfer?'':'−'))+fmt(t.amount)+'</div>'
       +'</div>';
     });
 
@@ -16351,6 +16354,7 @@ function renderCalendarPage(){
     +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">'
       +'<div class="cal-legend-pill"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block"></span>'+tr('dh_income')+'</div>'
       +'<div class="cal-legend-pill"><span style="width:7px;height:7px;border-radius:50%;background:#ef4444;display:inline-block"></span>'+tr('dh_expense')+'</div>'
+      +'<div class="cal-legend-pill"><span style="width:7px;height:7px;border-radius:50%;background:#94a3b8;display:inline-block"></span>'+catLabel(EXP_CATS.find(function(c){return c.id==='transfer';}))+'</div>'
       +'<div class="cal-legend-pill"><span style="width:7px;height:7px;border-radius:50%;background:#f59e0b;display:inline-block"></span>'+tr('cal_due')+'</div>'
       +'<div class="cal-legend-pill"><span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;display:inline-block"></span>'+tr('cal_notes')+'</div>'
     +'</div>'
