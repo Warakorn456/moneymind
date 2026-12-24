@@ -14887,7 +14887,7 @@ function printMonthlyReport(){
     +'@media print{body{padding:16px}}'
     +'</style></head><body>'
     +'<h1>รายงานการเงิน — '+TH_MON[m]+' '+(beYear(y))+'</h1>'
-    +'<div class="sub">สร้างเมื่อ: '+now.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+' • Net Worth: '+fmt(nw)+'</div>'
+    +'<div class="sub">สร้างเมื่อ: '+now.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+' • Net Worth: '+fmt(nw.netWorth)+'</div>'
     +'<div class="summary">'
       +'<div class="scard"><div class="scard-label">รายรับ</div><div class="scard-val" style="color:#059669">'+fmt(inc)+'</div></div>'
       +'<div class="scard"><div class="scard-label">รายจ่าย</div><div class="scard-val" style="color:#dc2626">'+fmt(exp)+'</div></div>'
