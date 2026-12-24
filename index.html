@@ -7229,6 +7229,8 @@ function openImgModal(){
   document.getElementById('ai-save-btn').style.display='none';
   document.getElementById('ai-manual-btn').style.display='none';
   document.getElementById('receipt-in').value='';
+  document.getElementById('ai-gross').value=''; // ล้างค่าสลิปใบก่อน ไม่งั้นยอดหักเก่าไปปนกับรายการใหม่
+  document.getElementById('ai-deduct').value='';
   setScanType('expense');
   openM('m-img');
 }
@@ -7303,8 +7305,8 @@ async function aiReadReceipt(dataURL){
       const defCat=isIncome?'salary':'other_exp';
       document.getElementById('ai-cat').value=p.category||defCat;
       if(isIncome){
-        if(p.gross) document.getElementById('ai-gross').value=p.gross;
-        if(p.deductions) document.getElementById('ai-deduct').value=p.deductions;
+        document.getElementById('ai-gross').value=p.gross||'';
+        document.getElementById('ai-deduct').value=p.deductions||'';
       }
     }
     document.getElementById('ai-proc').style.display='none';
@@ -7386,8 +7388,10 @@ function saveFromReceipt(){
     const desc=document.getElementById('ai-desc').value.trim();
     const cat=document.getElementById('ai-cat').value;
     if(!amt||amt<=0){ toast(tr('scan_need_amount'),'error'); return; }
-    DB.transactions.push({id:uid(),type,amount:amt,category:cat,date,description:desc||getCat(cat,type).label});
     const deduct=parseFloat(document.getElementById('ai-deduct')?.value)||0;
+    // ai-amt = ยอดสุทธิ แต่ยอดหักถูกบันทึกเป็นรายจ่ายแยก รายรับจึงต้องเป็นยอดก่อนหัก ไม่งั้นหักซ้ำสองรอบ
+    const bookAmt=(type==='income'&&deduct>0)?Math.round((amt+deduct)*100)/100:amt;
+    DB.transactions.push({id:uid(),type,amount:bookAmt,category:cat,date,description:desc||getCat(cat,type).label});
     if(type==='income'&&deduct>0){
       DB.transactions.push({id:uid(),type:'expense',amount:deduct,category:'other_exp',date,description:tr('scan_deduction_desc')+' - '+desc});
     }
